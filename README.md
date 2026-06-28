@@ -1,59 +1,290 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Employee Management API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A RESTful API built with Laravel for managing employee records. Includes JWT authentication, PostgreSQL database support, input validation, unit tests, and Docker setup.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- JWT-based authentication (register, login, logout, refresh)
+- Full CRUD operations for employee records
+- PostgreSQL database with migrations and seeders
+- Request validation with clear error responses
+- Pagination, search, and department filtering
+- Docker Compose setup for local development
+- PHPUnit feature tests
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.2+
+- Laravel 12
+- PostgreSQL 16
+- JWT Auth (`php-open-source-saver/jwt-auth`)
+- Docker & Docker Compose
 
-## Learning Laravel
+## Requirements
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- PHP >= 8.2
+- Composer
+- PostgreSQL (or use Docker)
+- Optional: Docker & Docker Compose
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Quick Start with Docker
 
-## Laravel Sponsors
+The fastest way to run the project:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+# Clone the repository
+git clone <your-repo-url>
+cd employee-api
 
-### Premium Partners
+# Copy environment file and set JWT secret
+cp .env.example .env
+php artisan key:generate
+php artisan jwt:secret
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+# Start containers (app + PostgreSQL)
+docker compose up --build
+```
 
-## Contributing
+The API will be available at `http://localhost:8000`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Default seeded admin user:
+- Email: `admin@example.com`
+- Password: `password` (from User factory default)
 
-## Code of Conduct
+## Local Setup (without Docker)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 1. Install dependencies
 
-## Security Vulnerabilities
+```bash
+composer install
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 2. Configure environment
+
+```bash
+cp .env.example .env
+php artisan key:generate
+php artisan jwt:secret
+```
+
+Update `.env` with your PostgreSQL credentials:
+
+```env
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=employee_api
+DB_USERNAME=your_username
+DB_PASSWORD=your_password
+```
+
+### 3. Run migrations and seed data
+
+```bash
+php artisan migrate
+php artisan db:seed
+```
+
+### 4. Start the development server
+
+```bash
+php artisan serve
+```
+
+API base URL: `http://localhost:8000/api`
+
+## Running Tests
+
+```bash
+php artisan test
+```
+
+Tests use an in-memory SQLite database configured in `phpunit.xml`.
+
+## Authentication
+
+All employee endpoints require a valid JWT token in the `Authorization` header:
+
+```
+Authorization: Bearer <your-token>
+```
+
+### Register
+
+```http
+POST /api/auth/register
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "password123",
+  "password_confirmation": "password123"
+}
+```
+
+### Login
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@example.com",
+  "password": "password123"
+}
+```
+
+### Get current user
+
+```http
+GET /api/auth/me
+Authorization: Bearer <token>
+```
+
+### Refresh token
+
+```http
+POST /api/auth/refresh
+Authorization: Bearer <token>
+```
+
+### Logout
+
+```http
+POST /api/auth/logout
+Authorization: Bearer <token>
+```
+
+## Employee Endpoints
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| GET | `/api/employees` | List employees (paginated) | Yes |
+| POST | `/api/employees` | Create employee | Yes |
+| GET | `/api/employees/{id}` | Get single employee | Yes |
+| PUT/PATCH | `/api/employees/{id}` | Update employee | Yes |
+| DELETE | `/api/employees/{id}` | Delete employee (soft delete) | Yes |
+
+### List employees
+
+```http
+GET /api/employees?search=alice&department=Engineering&per_page=10&page=1
+Authorization: Bearer <token>
+```
+
+### Create employee
+
+```http
+POST /api/employees
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "first_name": "Alice",
+  "last_name": "Johnson",
+  "email": "alice@company.com",
+  "phone": "+1234567890",
+  "department": "Engineering",
+  "position": "Senior Developer",
+  "salary": 85000,
+  "hire_date": "2023-06-01"
+}
+```
+
+### Update employee
+
+```http
+PUT /api/employees/1
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "department": "Product",
+  "position": "Tech Lead"
+}
+```
+
+### Delete employee
+
+```http
+DELETE /api/employees/1
+Authorization: Bearer <token>
+```
+
+## Response Format
+
+### Success (single resource)
+
+```json
+{
+  "message": "Employee created successfully.",
+  "data": {
+    "id": 1,
+    "first_name": "Alice",
+    "last_name": "Johnson",
+    "full_name": "Alice Johnson",
+    "email": "alice@company.com",
+    "phone": "+1234567890",
+    "department": "Engineering",
+    "position": "Senior Developer",
+    "salary": "85000.00",
+    "hire_date": "2023-06-01",
+    "created_at": "2026-06-28T12:00:00.000000Z",
+    "updated_at": "2026-06-28T12:00:00.000000Z"
+  }
+}
+```
+
+### Validation error (422)
+
+```json
+{
+  "message": "The email field is required.",
+  "errors": {
+    "email": ["The email field is required."]
+  }
+}
+```
+
+### Unauthorized (401)
+
+```json
+{
+  "message": "Unauthenticated."
+}
+```
+
+## HTTP Status Codes
+
+| Code | Meaning |
+|------|---------|
+| 200 | OK |
+| 201 | Created |
+| 401 | Unauthorized |
+| 404 | Not Found |
+| 422 | Validation Error |
+| 500 | Server Error |
+
+## Project Structure
+
+```
+app/
+├── Http/
+│   ├── Controllers/Api/   # Auth & Employee controllers
+│   ├── Requests/          # Form request validation
+│   └── Resources/         # API response transformers
+├── Models/                # User & Employee models
+database/
+├── migrations/            # Database schema
+├── factories/             # Test & seed data factories
+└── seeders/               # Database seeders
+routes/
+└── api.php                # API route definitions
+tests/
+└── Feature/               # Feature tests
+```
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT
