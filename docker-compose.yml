@@ -11,9 +11,9 @@ services:
       APP_ENV: local
       APP_DEBUG: "true"
       APP_URL: http://localhost:8000
-      DB_CONNECTION: pgsql
-      DB_HOST: postgres
-      DB_PORT: 5432
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
       DB_DATABASE: employee_api
       DB_USERNAME: employee_user
       DB_PASSWORD: secret
@@ -21,30 +21,31 @@ services:
     volumes:
       - .:/var/www/html
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
     command: >
       sh -c "php artisan migrate --force &&
              php artisan db:seed --force &&
              php artisan serve --host=0.0.0.0 --port=8000"
 
-  postgres:
-    image: postgres:16-alpine
-    container_name: employee-api-postgres
+  mysql:
+    image: mysql:8.0
+    container_name: employee-api-mysql
     restart: unless-stopped
     ports:
-      - "5432:5432"
+      - "3306:3306"
     environment:
-      POSTGRES_DB: employee_api
-      POSTGRES_USER: employee_user
-      POSTGRES_PASSWORD: secret
+      MYSQL_DATABASE: employee_api
+      MYSQL_USER: employee_user
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: rootsecret
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U employee_user -d employee_api"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootsecret"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
 volumes:
-  postgres_data:
+  mysql_data:

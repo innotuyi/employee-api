@@ -1,12 +1,12 @@
 # Employee Management API
 
-A RESTful API built with Laravel for managing employee records. Includes JWT authentication, PostgreSQL database support, input validation, unit tests, and Docker setup.
+A RESTful API built with Laravel for managing employee records. Includes JWT authentication, MySQL database support, input validation, unit tests, and Docker setup.
 
 ## Features
 
 - JWT-based authentication (register, login, logout, refresh)
 - Full CRUD operations for employee records
-- PostgreSQL database with migrations and seeders
+- MySQL database with migrations and seeders
 - Request validation with clear error responses
 - Pagination, search, and department filtering
 - Docker Compose setup for local development
@@ -16,7 +16,7 @@ A RESTful API built with Laravel for managing employee records. Includes JWT aut
 
 - PHP 8.2+
 - Laravel 12
-- PostgreSQL 16
+- MySQL 8
 - JWT Auth (`php-open-source-saver/jwt-auth`)
 - Docker & Docker Compose
 
@@ -24,7 +24,7 @@ A RESTful API built with Laravel for managing employee records. Includes JWT aut
 
 - PHP >= 8.2
 - Composer
-- PostgreSQL (or use Docker)
+- MySQL (or use Docker)
 - Optional: Docker & Docker Compose
 
 ## Quick Start with Docker
@@ -41,7 +41,7 @@ cp .env.example .env
 php artisan key:generate
 php artisan jwt:secret
 
-# Start containers (app + PostgreSQL)
+# Start containers (app + MySQL)
 docker compose up --build
 ```
 
@@ -67,12 +67,12 @@ php artisan key:generate
 php artisan jwt:secret
 ```
 
-Update `.env` with your PostgreSQL credentials:
+Update `.env` with your MySQL credentials:
 
 ```env
-DB_CONNECTION=pgsql
+DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
-DB_PORT=5432
+DB_PORT=3306
 DB_DATABASE=employee_api
 DB_USERNAME=your_username
 DB_PASSWORD=your_password
