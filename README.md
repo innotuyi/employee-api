@@ -22,34 +22,50 @@ A RESTful API built with Laravel for managing employee records. Includes JWT aut
 
 ## Requirements
 
+**Docker (recommended)**
+- Docker
+- Docker Compose
+
+**Local setup (without Docker)**
 - PHP >= 8.2
 - Composer
-- MySQL (or use Docker)
-- Optional: Docker & Docker Compose
+- MySQL 8
 
 ## Quick Start with Docker
 
-The fastest way to run the project:
+You only need Docker installed. PHP and Composer are **not** required on your machine.
 
 ```bash
-# Clone the repository
 git clone <your-repo-url>
 cd employee-api
-
-# Copy environment file and set JWT secret
-cp .env.example .env
-php artisan key:generate
-php artisan jwt:secret
-
-# Start containers (app + MySQL)
 docker compose up --build
 ```
 
-The API will be available at `http://localhost:8000`.
+On first startup, the app container automatically:
+- Creates `.env` from `.env.example` (if missing)
+- Installs Composer dependencies
+- Generates the app key and JWT secret
+- Runs migrations and seeds sample data
+- Starts the API server
+
+The API will be available at `http://localhost:8000/api`.
 
 Default seeded admin user:
 - Email: `admin@example.com`
-- Password: `password` (from User factory default)
+- Password: `password`
+
+### Docker commands
+
+```bash
+# Stop containers
+docker compose down
+
+# Rebuild after dependency or config changes
+docker compose up --build
+
+# Run tests inside the container
+docker compose exec app php artisan test
+```
 
 ## Local Setup (without Docker)
 

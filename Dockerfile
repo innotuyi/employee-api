@@ -16,8 +16,9 @@ RUN composer install --no-dev --no-scripts --no-interaction --prefer-dist
 
 COPY . .
 
-RUN composer dump-autoload --optimize
+RUN composer dump-autoload --optimize \
+    && chmod +x docker/entrypoint.sh
 
 EXPOSE 8000
 
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+ENTRYPOINT ["docker/entrypoint.sh"]
